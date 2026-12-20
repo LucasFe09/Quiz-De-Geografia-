@@ -59,10 +59,7 @@
       alt="Bandeira do Brasil"
     />
     <br />
-    <button onclick="responder('Brasil')">Brasil</button>
-    <button onclick="responder('Argentina')">Argentina</button>
-    <button onclick="responder('Chile')">Chile</button>
-    <button onclick="responder('Peru')">Peru</button>
+    <div id="opcoes"></div>
     <p id="resultado"></p>
     <button onclick="proxima()">Próxima pergunta</button>
     <script>
@@ -71,7 +68,24 @@
         { pais: "Argentina", bandeira: "https://flagcdn.com/w320/ar.png" },
         { pais: "Chile", bandeira: "https://flagcdn.com/w320/cl.png" },
         { pais: "Peru", bandeira: "https://flagcdn.com/w320/pe.png" },
+        { pais: "Uruguai", bandeira: "https://flagcdn.com/w320/uy.png" },
+        { pais: "Paraguai", bandeira: "https://flagcdn.com/w320/py.png" },
+        { pais: "Colômbia", bandeira: "https://flagcdn.com/w320/co.png" },
+        { pais: "Venezuela", bandeira: "https://flagcdn.com/w320/ve.png" },
       ];
+      function montarOpções() {
+        const caixa = document.getElementById("opcoes");
+
+        perguntas.forEach(function (pergunta) {
+          const botao = document.createElement("button");
+          botao.textContent = pergunta.pais;
+          botao.onclick = function () {
+            responder(pergunta.pais);
+          };
+          caixa.appendChild(botao);
+        });
+      }
+      montarOpções();
       let atual = 0;
       let acertos = 0;
       let jaRespondeu = false;
