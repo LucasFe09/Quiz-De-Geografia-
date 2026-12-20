@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quiz de geografia</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #eef4ff;
+        margin: 0;
+        padding: 24px;
+      }
+
+      img {
+        width: 320px;
+        max-width: 90%;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      button {
+        display: block;
+        width: 260px;
+        max-width: 90%;
+        margin: 10px auto;
+        padding: 14px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background-color: #2563eb;
+        color: white;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background-color: #1d4ed8;
+      }
+
+      #placar {
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      #resultado {
+        font-size: 20px;
+        min-height: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Teste seu conhecimento de Geografia</h1>
+    <p id="placar">Acertos: 0</p>
+    <p>De qual país é essa bandeira?</p>
+    <img
+      id="bandeira"
+      src="https://flagcdn.com/w320/br.png"
+      alt="Bandeira do Brasil"
+    />
+    <br />
+    <button onclick="responder('Brasil')">Brasil</button>
+    <button onclick="responder('Argentina')">Argentina</button>
+    <button onclick="responder('Chile')">Chile</button>
+    <button onclick="responder('Peru')">Peru</button>
+    <p id="resultado"></p>
+    <button onclick="proxima()">Próxima pergunta</button>
+    <script>
+      const perguntas = [
+        { pais: "Brasil", bandeira: "https://flagcdn.com/w320/br.png" },
+        { pais: "Argentina", bandeira: "https://flagcdn.com/w320/ar.png" },
+        { pais: "Chile", bandeira: "https://flagcdn.com/w320/cl.png" },
+        { pais: "Peru", bandeira: "https://flagcdn.com/w320/pe.png" },
+      ];
+      let atual = 0;
+      let acertos = 0;
+      let jaRespondeu = false;
+
+      function responder(escolha) {
+        if (jaRespondeu) {
+          return;
+        }
+        const resultado = document.getElementById("resultado");
+        if (escolha === perguntas[atual].pais) {
+          resultado.textContent =
+            "Parabéns! Você acertou." + perguntas[atual].pais + ".";
+          acertos = acertos + 1;
+          document.getElementById("placar").textContent = "acertos: " + acertos;
+        } else {
+          resultado.textContent =
+            "Errou! Tente novamente." + perguntas[atual].pais + ".";
+        }
+      }
+      function proxima() {
+        atual = atual + 1;
+        if (atual >= perguntas.length) {
+          atual = 0;
+        }
+        document.getElementById("bandeira").src = perguntas[atual].bandeira;
+
+        document.getElementById("resultado").textContent = "";
+      }
+    </script>
+  </body>
+</html>
