@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <title>Mundo em Quiz</title>
@@ -51,17 +51,22 @@
   </head>
   <body>
     <h1>Mundo em Quiz</h1>
-    <p id="placar">Acertos: 0</p>
+    <p id="placar">Pergunta 1 de 8 | Acertos: 0 | Erros: 0</p>
     <p>Quanto você conhece do mundo?</p>
+    <p id="pergunta">De qual país é essa bandeira?</p>
     <img
       id="bandeira"
       src="https://flagcdn.com/w320/br.png"
-      alt="Bandeira do Brasil"
+      alt="Bandeira do país da pergunta"
     />
     <br />
     <div id="opcoes"></div>
     <p id="resultado"></p>
-    <button onclick="proxima()">Próxima pergunta</button>
+    <button id="botaoProxima" onclick="proxima()">Próxima</button>
+    <button id="botaoReiniciar" onclick="reiniciar()" style="display: none">
+      Jogar de novo
+    </button>
+
     <script>
       const perguntas = [
         { pais: "Brasil", bandeira: "https://flagcdn.com/w320/br.png" },
@@ -73,10 +78,32 @@
         { pais: "Colômbia", bandeira: "https://flagcdn.com/w320/co.png" },
         { pais: "Venezuela", bandeira: "https://flagcdn.com/w320/ve.png" },
       ];
-      function montarOpções() {
-        const caixa = document.getElementById("opcoes");
 
-        perguntas.forEach(function (pergunta) {
+      let atual = 0;
+      let acertos = 0;
+      let erros = 0;
+      let jaRespondeu = false;
+
+      function montarOpcoes(certa) {
+        const caixa = document.getElementById("opcoes");
+        caixa.innerHTML = "";
+
+        const opcoes = [certa];
+
+        while (opcoes.length < 4) {
+          const sorteado =
+            perguntas[Math.floor(Math.random() * perguntas.length)];
+
+          if (!opcoes.includes(sorteado)) {
+            opcoes.push(sorteado);
+          }
+        }
+
+        opcoes.sort(function () {
+          return Math.random() - 0.5;
+        });
+
+        opcoes.forEach(function (pergunta) {
           const botao = document.createElement("button");
           botao.textContent = pergunta.pais;
           botao.onclick = function () {
@@ -85,35 +112,104 @@
           caixa.appendChild(botao);
         });
       }
-      montarOpções();
-      let atual = 0;
-      let acertos = 0;
-      let jaRespondeu = false;
+
+      function atualizarPlacar() {
+        document.getElementById("placar").textContent =
+          "Pergunta " +
+          (atual + 1) +
+          " de " +
+          perguntas.length +
+          " | Acertos: " +
+          acertos +
+          " | Erros: " +
+          erros;
+      }
 
       function responder(escolha) {
         if (jaRespondeu) {
           return;
         }
+
         const resultado = document.getElementById("resultado");
+
         if (escolha === perguntas[atual].pais) {
           resultado.textContent =
-            "Parabéns! Você acertou." + perguntas[atual].pais + ".";
+            "Parabéns! Você acertou: " + perguntas[atual].pais + ".";
           acertos = acertos + 1;
-          document.getElementById("placar").textContent = "acertos: " + acertos;
         } else {
-          resultado.textContent =
-            "Errou! Tente novamente." + perguntas[atual].pais + ".";
+          resultado.textContent = "Errou! Era " + perguntas[atual].pais + ".";
+          erros = erros + 1;
         }
-      }
-      function proxima() {
-        atual = atual + 1;
-        if (atual >= perguntas.length) {
-          atual = 0;
-        }
-        document.getElementById("bandeira").src = perguntas[atual].bandeira;
 
-        document.getElementById("resultado").textContent = "";
+        jaRespondeu = true;
+        atualizarPlacar();
       }
+
+      function proxima() {
+        if (!jaRespondeu) {
+          document.getElementById("resultado").textContent =
+            "Responda a pergunta antes de avançar.";
+          return;
+        }
+
+        if (atual >= perguntas.length - 1) {
+          finalizar();
+          return;
+        }
+
+        atual = atual + 1;
+        document.getElementById("bandeira").src = perguntas[atual].bandeira;
+        document.getElementById("resultado").textContent = "";
+        jaRespondeu = false;
+        montarOpcoes(perguntas[atual]);
+        atualizarPlacar();
+      }
+
+      function finalizar() {
+        document.getElementById("placar").textContent = "Fim da rodada!";
+        document.getElementById("pergunta").style.display = "none";
+        document.getElementById("bandeira").style.display = "none";
+        document.getElementById("opcoes").innerHTML = "";
+        document.getElementById("botaoProxima").style.display = "none";
+        document.getElementById("resultado").textContent =
+          "Você acertou " +
+          acertos +
+          " de " +
+          perguntas.length +
+          " perguntas e errou " +
+          erros +
+          ".";
+        document.getElementById("botaoReiniciar").style.display = "block";
+      }
+
+      function reiniciar() {
+        atual = 0;
+        acertos = 0;
+        erros = 0;
+        jaRespondeu = false;
+
+        perguntas.sort(function () {
+          return Math.random() - 0.5;
+        });
+
+        document.getElementById("pergunta").style.display = "block";
+        document.getElementById("bandeira").style.display = "inline";
+        document.getElementById("bandeira").src = perguntas[atual].bandeira;
+        document.getElementById("resultado").textContent = "";
+        document.getElementById("botaoProxima").style.display = "block";
+        document.getElementById("botaoReiniciar").style.display = "none";
+
+        montarOpcoes(perguntas[atual]);
+        atualizarPlacar();
+      }
+
+      perguntas.sort(function () {
+        return Math.random() - 0.5;
+      });
+
+      document.getElementById("bandeira").src = perguntas[atual].bandeira;
+      montarOpcoes(perguntas[atual]);
+      atualizarPlacar();
     </script>
   </body>
 </html>
